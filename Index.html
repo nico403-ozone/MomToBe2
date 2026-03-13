@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>MomToBe 🌸</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',sans-serif;background:#FDF6EE;color:#3D2C2C;display:flex;justify-content:center}
+.app{width:100%;max-width:390px;min-height:100dvh;background:#FDF6EE;position:relative;padding-bottom:68px}
+.topbar{background:#FDF6EEee;padding:9px 14px 6px;border-bottom:1px solid #FAD4D4;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50;backdrop-filter:blur(6px)}
+.card{background:#FFFAF6;border-radius:16px;padding:12px 14px;box-shadow:0 2px 10px rgba(61,44,44,0.07);border:1px solid #FAD4D4;margin-bottom:8px}
+.bigcard{background:#FFFAF6;border-radius:18px;padding:15px 16px;box-shadow:0 3px 14px rgba(61,44,44,0.09);border:1.5px solid #FAD4D4;margin-bottom:10px;cursor:pointer;transition:all 0.2s}
+.bigcard:hover{box-shadow:0 4px 18px rgba(61,44,44,0.14)}
+.btn-rose{background:linear-gradient(135deg,#F2A4A4,#D97B7B);color:#fff;border:none;border-radius:99px;font-weight:700;font-size:14px;padding:11px 20px;cursor:pointer;font-family:inherit;width:100%}
+.btn-ghost{background:transparent;color:#D97B7B;border:2px solid #F2A4A4;border-radius:99px;font-weight:700;font-size:14px;padding:10px 20px;cursor:pointer;font-family:inherit;width:100%}
+.btn-sm{background:#FAD4D4;color:#D97B7B;border:none;border-radius:99px;font-weight:700;font-size:11px;padding:4px 10px;cursor:pointer;font-family:inherit}
+.btn-urg{background:linear-gradient(135deg,#C53030,#9B2C2C);color:#fff;border:none;border-radius:99px;font-weight:700;font-size:12px;padding:7px 14px;cursor:pointer;font-family:inherit}
+.tabs{display:flex;gap:3px;overflow-x:auto;padding-bottom:2px;margin-bottom:8px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:none;border-radius:99px;padding:5px 11px;font-size:11px;cursor:pointer;font-family:inherit;white-space:nowrap;transition:all 0.2s}
+.tab-on{background:#F2A4A4;color:#fff;font-weight:700}
+.tab-off{background:#FAD4D4;color:#8A6F6F;font-weight:500}
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:390px;background:#fffffff0;border-top:1px solid #FAD4D4;padding:4px 2px 8px;display:flex;justify-content:space-around;z-index:50;backdrop-filter:blur(6px)}
+.nbtn{display:flex;flex-direction:column;align-items:center;gap:1px;border:none;background:none;cursor:pointer;font-family:inherit;padding:2px 3px;min-width:34px}
+.nb-on{color:#D97B7B}.nb-off{color:#8A6F6F}
+.pbar{background:#F0E6E0;border-radius:99px;height:7px;overflow:hidden}
+.pfill{height:100%;background:linear-gradient(90deg,#F2A4A4,#D97B7B);border-radius:99px}
+.disc{background:#FFF8E1;border:1px solid #F5C9A0;border-radius:10px;padding:9px 12px;font-size:11px;color:#8A5000;line-height:1.5;text-align:center;margin-top:8px}
+.sym-ok{background:rgba(168,197,160,0.15);border-radius:8px;padding:7px 9px;cursor:pointer;border:1px solid rgba(168,197,160,0.3);margin-bottom:3px}
+.sym-urg{background:#FFF5F5;border-radius:8px;padding:7px 9px;cursor:pointer;border:1px solid #FEB2B2;margin-bottom:3px}
+input[type=text],input[type=date],input[type=number],textarea{width:100%;padding:8px 10px;border-radius:9px;font-size:13px;border:1.5px solid #FAD4D4;background:#FDF6EE;color:#3D2C2C;font-family:inherit;outline:none;box-sizing:border-box;margin-bottom:6px}
+input:focus,textarea:focus{border-color:#F2A4A4}
+.modal-bg{position:fixed;inset:0;background:rgba(61,44,44,0.5);z-index:100;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:#FDF6EE;border-radius:20px 20px 0 0;padding:18px 16px 32px;width:100%;max-width:390px;max-height:82vh;overflow-y:auto}
+.urg-bar{background:linear-gradient(135deg,#C53030,#9B2C2C);color:#fff;padding:7px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:51}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.fi{animation:fi 0.3s ease}
+.page{padding:0 12px 16px}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script>
+// ─── COULEURS ───────────────────────────────────────────────────────────────
+const R={cream:"#FDF6EE",rose:"#F2A4A4",roseL:"#FAD4D4",roseD:"#D97B7B",sage:"#A8C5A0",sageD:"#6B9E62",peach:"#F5C9A0",lilac:"#C9B8E8",lilacD:"#7B5EA7",text:"#3D2C2C",tL:"#8A6F6F",red:"#C53030",green:"#276749"};
+
+// ─── DONNÉES BÉBÉ ───────────────────────────────────────────────────────────
+const BABY={4:{f:"un grain de pavot",e:"🌸",s:"0,4cm",fun:"Son coeur vient tout juste de se former !",m:["Le coeur commence a se former","Le tube neural se ferme","Les premiers vaisseaux sanguins apparaissent"]},6:{f:"une lentille",e:"🫘",s:"0,6cm",fun:"Le coeur bat deja 110 fois/min !",m:["Le coeur bat pour la 1ere fois","Cerveau et moelle epiniere se forment","Bourgeons des bras et jambes"]},8:{f:"une framboise",e:"🍓",s:"1,6cm",fun:"Les doigts commencent a se former !",m:["Les doigts se forment","Les paupieres apparaissent","Le foie et les reins fonctionnent"]},10:{f:"une fraise",e:"🍓",s:"3,1cm",fun:"Tous ses organes vitaux sont la !",m:["Tous les organes essentiels formes","Les ongles commencent a pousser","Il peut ouvrir et fermer les poings"]},12:{f:"une prune",e:"🍑",s:"5,4cm",fun:"Risque de fausse couche en forte baisse !",m:["Fin T1, risque FC diminue","Les reflexes commencent","Les reins produisent de l urine"]},14:{f:"un citron",e:"🍋",s:"8,7cm",fun:"Bebe peut faire des grimaces !",m:["Grimaces et sourires","Les sourcils et duvet apparaissent","Il peut sucer son pouce"]},16:{f:"un avocat",e:"🥑",s:"11,6cm",fun:"Les os se durcissent grace a ton calcium !",m:["Les os se durcissent","Bebe entend peut-etre deja","Les yeux bougent sous les paupieres"]},18:{f:"un poivron",e:"🫑",s:"14,2cm",fun:"Les premiers mouvements arrivent bientot !",m:["Bebe bouge activement","Les empreintes digitales formees","Il entend ta voix"]},20:{f:"une banane",e:"🍌",s:"25,6cm",fun:"Mi-parcours ! Empreintes digitales uniques.",m:["Mi-grossesse !","Sourcils et cils visibles","Bebe peut avoir le hoquet"]},22:{f:"une noix de coco",e:"🥥",s:"27,8cm",fun:"Il dort et se reveille comme toi !",m:["Cycle veille/sommeil etabli","Il reconnait ta voix","Il peut attraper ses pieds"]},24:{f:"un epi de mais",e:"🌽",s:"30cm",fun:"Seuil de viabilite ! Prise en charge specialisee possible.",m:["SEUIL DE VIABILITE en centre specialise","Poumons : debut surfactant (maturite 34-36 SA)","Il ouvre les yeux pour la 1ere fois"]},28:{f:"une aubergine",e:"🍆",s:"37,6cm",fun:"3eme trimestre ! Il cligne des yeux.",m:["3eme trimestre !","Bebe cligne des yeux","Il prend 200g/semaine"]},32:{f:"un brocoli",e:"🥦",s:"42,4cm",fun:"Il se place tete en bas !",m:["Bebe se place tete en bas","Peau plus lisse","Il reconnait des sons entendus"]},36:{f:"une laitue",e:"🥬",s:"47,4cm",fun:"Bebe est pret ! Prepare ta valise.",m:["Organes matures","Vernix protecteur present","Reagit a la lumiere"]},40:{f:"une pasteque",e:"🍉",s:"51,2cm",fun:"Tu es incroyable. 9 mois de vie portee.",m:["Terme officiel !","Env. 50cm et 3,3kg","Prets pour la grande rencontre !"]}};
+
+// ─── SYMPTÔMES ──────────────────────────────────────────────────────────────
+const SYMP={1:{ok:[{s:"Nausees et vomissements",d:"Tres frequentes au T1. Grignoter avant de se lever aide. Disparaissent souvent vers 12 SA."},{s:"Fatigue intense",d:"C est la progesterone. Repose-toi sans culpabiliser, ton corps travaille enormement."},{s:"Seins sensibles",d:"Normal des les premieres semaines. Les hormones augmentent la sensibilite."},{s:"Envies frequentes d uriner",d:"L uterus appuie sur la vessie. S ameliore au 2eme trimestre."},{s:"Crampes et tiraillements",d:"L uterus s etire. Normal si leger et sans saignement."},{s:"Constipation",d:"La progesterone ralentit le transit. Boire plus d eau et manger des fibres aide."}],urg:[{s:"Saignements abondants rouge vif",d:"Consulter en urgence, surtout avec douleurs. Peut signaler une fausse couche ou GEU."},{s:"Douleur pelvienne unilaterale intense",d:"Peut evoquer une grossesse extra-uterine. Appeler le 15 immediatement."},{s:"Fievre superieure a 38C",d:"Appeler ta maternite sans attendre."},{s:"Vomissements incoercibles",d:"Si tu ne peux plus boire ni manger : aller aux urgences."},{s:"Douleur abdominale severe",d:"Urgence gynecologique. Ne pas attendre."}]},2:{ok:[{s:"Disparition des nausees",d:"Le 2eme trimestre est souvent le plus confortable. Profites-en !"},{s:"Premiers mouvements de bebe",d:"Entre 16 et 22 SA. Papillons, bulles, petits coups. Completement magique !"},{s:"Douleurs ligamentaires",d:"Tiraillements sur les cotes du ventre. L uterus s etire, c est normal."},{s:"Brulures d estomac",d:"Manger en petites quantites. Eviter de s allonger juste apres le repas."},{s:"Oedemes legers aux chevilles",d:"Normal en fin de journee. Surelevers les jambes, marcher aide."}],urg:[{s:"Saignements apres 14 SA",d:"Pas normaux au 2eme trimestre. Consulter rapidement."},{s:"Maux de tete forts + troubles visuels",d:"Peut evoquer une preeclampsie. Consulter en urgence."},{s:"Contractions avant 37 SA",d:"Risque d accouchement premature. Appeler ta maternite si plus de 5-6 par heure."},{s:"Bebe ne bouge plus apres 22 SA",d:"Consulter en urgence si bebe ne bouge plus depuis plusieurs heures."},{s:"Perte de liquide clair",d:"Rupture possible de la poche des eaux. Aller a la maternite immediatement."}]},3:{ok:[{s:"Contractions Braxton-Hicks",d:"Contractions irregulieres et indolores. Ce n est pas le travail, c est de l entrainement !"},{s:"Difficultes a respirer",d:"L uterus pousse sur le diaphragme. S ameliore quand bebe descend."},{s:"Insomnie",d:"Dormir sur le cote gauche avec un coussin de maternite aide vraiment."},{s:"Oedemes jambes et pieds",d:"Tres frequents. Surelevers les jambes, boire suffisamment, marcher."},{s:"Perte du bouchon muqueux",d:"Gelee transparente ou rosee. Normal dans les semaines avant l accouchement."}],urg:[{s:"Contractions regulieres avant 37 SA",d:"Risque de prematurite. Appeler ta maternite."},{s:"Perte des eaux",d:"Liquide clair ou verdatre : appeler la maternite immediatement."},{s:"Saignements rouge vif",d:"Urgence absolue. Appeler le 15."},{s:"Bebe bouge beaucoup moins apres 28 SA",d:"Ne jamais ignorer ce signe. Consulter immediatement."},{s:"Maux de tete + vision trouble + bourdonnements",d:"Signes de preeclampsie possible. Appeler le 15 immediatement."}]}};
+
+// ─── AGENDA MÉDICAL ─────────────────────────────────────────────────────────
+const MED=[
+{w:0,wE:14,l:"Declaration de grossesse",d:"Envoyer a la CPAM et CAF avant 14 SA. Prise en charge 100% des la reception.",i:"📋"},
+{w:6,wE:10,l:"1ere consultation prenatale",d:"Bilan sanguin complet : groupe sanguin, toxo, rubeole, syphilis, VIH, hepatite B. Entretien Prenatal Precoce (EPP) pour parler de tes peurs et de ton projet de naissance.",i:"👩‍⚕️"},
+{w:11,wE:13,l:"Echo T1 + depistage T21",d:"Clarte nucale, datation precise (mets a jour ta DPA !), trisomie 21. Rembourse a 70%.",i:"🔊"},
+{w:14,wE:15,l:"Consultation 4eme mois",d:"Examen clinique. Inscription preparation naissance (6-8 seances remboursees 100%). Examen bucco-dentaire : pris en charge a 100% par la CPAM, a ne pas negliger !",i:"👩‍⚕️"},
+{w:20,wE:25,l:"Echo morphologique T2",d:"Morphologie foetale complete, placenta, liquide amniotique.",i:"🔊"},
+{w:24,wE:28,l:"Test glycemie HGPO",d:"Depistage diabete gestationnel entre 24 et 28 SA.",i:"🩸"},
+{w:28,wE:32,l:"Prise de sang T3 + vaccins",d:"NFS, groupe + RAI. Si Rhesus negatif : injection anti-D a 28 SA. Vaccin grippe et vaccin coqueluche recommandes (protege bebe).",i:"🩸"},
+{w:30,wE:35,l:"Echo T3",d:"Croissance foetale, position, placenta.",i:"🔊"},
+{w:35,wE:37,l:"Prelevement Streptocoque B",d:"Prelevement vaginal standard pour prevenir une infection lors de l accouchement. A faire entre 35 et 37 SA.",i:"🧫"},
+{w:36,wE:38,l:"Pre-anesthesie",d:"Obligatoire si peridurale envisagee. Au moins 2 semaines avant le terme.",i:"💉"},
+{w:38,wE:39,l:"Consultation 9eme mois",d:"Toucher vaginal, monitoring. Verifier ta valise ! Regles du 5-1-1 : partir a la maternite quand les contractions durent 1 min, toutes les 5 min, pendant 1 heure.",i:"👩‍⚕️"},
+{w:40,wE:41,l:"Terme prevu",d:"En France, le terme est souvent fixe a 41 SA. 5% des bebes naissent exactement a terme.",i:"👶"}
+];
+
+// ─── ALIMENTATION (corrections médicales) ───────────────────────────────────
+const FOOD=[
+{n:"Camembert, brie, coulommiers",s:"attention",tags:["fromage","camembert","brie"],d:"Autorise si lait PASTEURISE et croute retiree. Verifie l etiquette. Interdit au lait cru."},
+{n:"Reblochon, munster, livarot",s:"non",tags:["fromage","reblochon","munster"],d:"Interdit. A base de lait cru ou croute lavee a risque. OK uniquement si tres bien cuit (ex: tartiflette)."},
+{n:"Roquefort, bleu, gorgonzola",s:"non",tags:["fromage","roquefort","bleu"],d:"Interdit meme pasteurise. OK uniquement si cuit a plus de 65 degres."},
+{n:"Comte, emmental, gruyere, beaufort",s:"oui",tags:["fromage","comte","emmental"],d:"Oui, sans restriction, meme au lait cru. Pates pressees cuites = sans risque. Excellent apport en calcium !"},
+{n:"Kiri, Vache qui rit, fromage fondu",s:"oui",tags:["fromage","kiri"],d:"Oui, sans restriction."},
+{n:"Mozzarella, ricotta",s:"oui",tags:["fromage","mozzarella"],d:"Oui, si etiquette indique lait pasteurise."},
+{n:"Jambon blanc, jambon cuit sous vide",s:"oui",tags:["jambon","charcuterie"],d:"Oui. Preferer le jambon sous vide (risque listeria plus faible). Consommer dans les 48h apres ouverture."},
+{n:"Jambon a la coupe, chez le charcutier",s:"attention",tags:["jambon","charcuterie"],d:"Risque de contamination croisee plus eleve. Si possible, preferer le sous vide. Consommer le jour meme."},
+{n:"Jambon cru, saucisson, chorizo",s:"non",tags:["jambon","charcuterie","saucisson"],d:"Interdit cru. OK si bien cuit (pizza, quiche a plus de 65 degres)."},
+{n:"Mortadelle",s:"oui",tags:["mortadelle","charcuterie"],d:"Autorisee. C est une charcuterie cuite industrielle. Consommer fraiche."},
+{n:"Pate, rillettes, foie gras",s:"non",tags:["pate","rillettes","foie gras"],d:"Interdit. Risque de listeria. Exception : conserves sterilisees non entamees."},
+{n:"Viande saignante, tartare, carpaccio",s:"non",tags:["viande","tartare"],d:"Interdit. Toujours cuire la viande a coeur (plus de 65 degres)."},
+{n:"Sushis, sashimis, poissons crus",s:"non",tags:["sushi","poisson","cru"],d:"Interdit par prudence (listeria). Note : le risque parasitaire (anisakis) est elimine si congele a -20C pendant 24h (poissons industriels), mais le risque listeria reste."},
+{n:"Saumon fume, truite fumee",s:"non",tags:["saumon","fume","poisson"],d:"Interdit fume a froid. OK si chauffe (quiche, pasta)."},
+{n:"Surimi",s:"oui",tags:["surimi","poisson"],d:"Oui, cuit a la fabrication."},
+{n:"Alcool (vin, biere, spiritueux...)",s:"non",tags:["alcool","vin","biere"],d:"Interdit. Aucune dose n est sans risque, meme un seul verre."},
+{n:"Oeufs crus (mayo maison, tiramisu)",s:"non",tags:["oeuf","mayonnaise"],d:"Interdit. Risque de salmonelle. Mayo du commerce OK car pasteurisee."},
+{n:"Oeufs a la coque, mollets",s:"attention",tags:["oeuf"],d:"Deconseille. Preferer les oeufs bien cuits : brouilles, durs, omelette bien cuite."},
+{n:"Oeufs bien cuits (durs, brouilles)",s:"oui",tags:["oeuf"],d:"Oui, sans restriction."},
+{n:"Lait cru",s:"non",tags:["lait"],d:"Interdit. Choisir lait pasteurise ou UHT. Attention : interdit aussi pour les fromages, sauf pates pressees cuites (comte, beaufort)."},
+{n:"Cafeine (cafe, the, sodas energisants)",s:"attention",tags:["cafe","cafeine","the"],d:"Maximum 200mg par jour soit environ 2 expressos. Au-dela, risque pour la croissance de bebe."},
+{n:"Fruits et legumes crus",s:"oui",tags:["fruits","legumes"],d:"Oui, mais toujours bien laver et eplucher avant de manger (toxoplasmose)."}
+];
+
+const SUPPS=[{n:"Acide folique B9",i:"💊",c:R.sage,dose:"400ug/j (5mg/j si risque eleve)",when:"Du desir de grossesse a 12 SA",d:"Indispensable pour le bon developpement du cerveau et de la colonne de bebe. A commencer AVANT d etre enceinte si possible, des l arret de la contraception.",src:"Epinards, mache, lentilles, agrumes."},{n:"Vitamine D",i:"☀️",c:R.peach,dose:"1000 UI/j ou 100 000 UI dose unique a 28 SA",when:"Toute la grossesse",d:"Tres souvent en carence en France. Essentielle pour les os de bebe.",src:"Poissons gras, oeufs, beurre."},{n:"Fer",i:"🔴",c:R.rose,dose:"Sur prescription uniquement",when:"Si anemie confirmee par prise de sang",d:"Ne pas prendre sans prescription. Un exces est aussi nocif. Le medecin verifie la NFS.",src:"Viande rouge, legumineuses, boudin noir."},{n:"Omega-3 DHA",i:"🐟",c:R.lilac,dose:"250 a 500mg de DHA/j",when:"Toute la grossesse",d:"Excellent pour le cerveau et la vision de bebe (ANSES 2019).",src:"Sardine, maquereau, saumon, noix."}];
+const MEDS=[{n:"Paracetamol",u:"Douleurs, fievre",s:"ok",d:"Le seul antidouleur autorise. Max 3g/j toutes les 6h. Usage ponctuel, ne pas prolonger sans avis medical."},{n:"Spasfon",u:"Douleurs abdominales ponctuelles",s:"ok",d:"Autorise en utilisation ponctuelle. Ne pas s automediquer pour douleurs persistantes. Prudence apres 36 SA."},{n:"Gaviscon, Maalox",u:"Brulures d estomac",s:"ok",d:"Autorises toute la grossesse. Attendre 2h apres les autres medicaments."},{n:"Smecta",u:"Diarrhee",s:"ok",d:"Non absorbe par le corps. Autorise toute la grossesse."},{n:"Doxylamine (Donormyl)",u:"Nausees du 1er trimestre",s:"ordo",d:"Le medicament de reference contre les nausees de grossesse. Sur ordonnance uniquement."},{n:"Ibuprofene, AINS",u:"Anti-inflammatoires",s:"non",d:"INTERDIT a partir de 24 SA. Risque grave pour le coeur du bebe."},{n:"Aspirine (dose antidouleur)",u:"Antidouleur",s:"non",d:"INTERDIT en automédication. Exception : faible dose sur prescription medicale uniquement."},{n:"Isotretinoine (Roaccutane)",u:"Acne",s:"non",d:"DANGEREUX pour bebe. Arret obligatoire 1 mois avant de concevoir."}];
+const CHECKLIST=[{i:"🚫",t:"Zero alcool, aucune dose n est sure",c:R.rose},{i:"🚬",t:"Arreter le tabac (sevrage rembourse 100%)",c:R.rose},{i:"💊",t:"Acide folique 400ug/j des maintenant",c:R.sage},{i:"☀️",t:"Vitamine D sur prescription",c:R.peach},{i:"🧀",t:"Fromages pate molle au lait cru : interdits",c:R.roseL},{i:"🥩",t:"Charcuteries crues et viande saignante : interdits",c:R.roseL},{i:"🐟",t:"Poissons crus, sushis, fumes : interdits",c:R.roseL},{i:"💉",t:"Vaccins a verifier (DTP, coqueluche, grippe)",c:R.lilac},{i:"🩺",t:"Faire un bilan preconceptionnel",c:R.sage},{i:"☕",t:"Cafeine max 200mg/jour (2 cafes)",c:R.peach},{i:"🦠",t:"CMV : ne pas finir les assiettes des enfants",c:R.lilac},{i:"🐱",t:"Toxo : eviter la litiere du chat, se laver les mains",c:R.sage}];
+const VALISE_MOM=["Chemise de nuit ouverte devant (allaitement)","Serviettes maternite (grandes)","Chargeur telephone + batterie externe","Pyjama et robe de chambre","Trousse de toilette complete","Brassiere d allaitement x2","Snacks et boissons pour le travail","Coussin allaitement"];
+const VALISE_BEBE=["Bodies manches courtes x5","Pyjamas avec pieds x5","Bonnet de naissance x2","Couverture ou gigoteuse","Couches taille 1 x1 paquet","Lingettes sans parfum","Creme change","Grenouilleres x3","Gigoteuse adaptee a la saison"];
+const VALISE_DOCS=["Carte vitale et mutuelle","Piece d identite des deux parents","Carnet de sante de la grossesse","Resultats analyses recentes","Plan de naissance si redige","Numero de la maternite note","Siege auto installe dans la voiture","Chequier ou CB pour frais eventuels"];
+
+// ─── UTILS ──────────────────────────────────────────────────────────────────
+const gW=lmp=>Math.max(0,Math.floor((Date.now()-new Date(lmp))/6048e5));
+const gDue=(lmp,dpa)=>{if(dpa)return new Date(dpa);const d=new Date(lmp);d.setDate(d.getDate()+280);return d;};
+const gBaby=w=>{const ks=Object.keys(BABY).map(Number).sort((a,b)=>a-b);return BABY[ks.reduce((p,c)=>Math.abs(c-w)<Math.abs(p-w)?c:p)];};
+const fmtL=d=>d.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
+const fmtS=d=>d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
+const addW=(lmp,w)=>{const d=new Date(lmp);d.setDate(d.getDate()+w*7);return d;};
+const gTri=w=>w<=13?1:w<=26?2:3;
+const esc=s=>String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+// ─── STATE avec localStorage ─────────────────────────────────────────────────
+const DEFAULTS={scr:"splash",lmp:null,dpa:null,tab:"home",favs:[],modal:null,open:{},sympTab:"ok",sympOpen:null,advTab:"food",trySection:null,foodSearch:"",foodRes:null,jForm:false,jMood:"😊",jCat:"feeling",jEntries:[],jFilter:"all",wStart:null,wList:[],cAppts:[],cForm:false,lmpTmp:"",dpaTmp:"",lmpErr:"",kicks:[],kickSession:false,kickStart:null,kickCount:0,kickHistory:[],valTab:"mom",vChecks:{},shareModal:false,urgModal:false,materniteNum:"",materniteForm:false};
+
+function loadState(){try{const s=localStorage.getItem("momToBeState");if(s){const parsed=JSON.parse(s);return Object.assign({},DEFAULTS,parsed,{modal:null,shareModal:false,urgModal:false,cForm:false,jForm:false,lmpErr:"",materniteForm:false});}}catch(e){}return Object.assign({},DEFAULTS);}
+
+let S=loadState();
+
+function set(u){Object.assign(S,u);try{const toSave={...S,modal:null,shareModal:false,urgModal:false,cForm:false,jForm:false,lmpErr:"",materniteForm:false};localStorage.setItem("momToBeState",JSON.stringify(toSave));}catch(e){}draw();}
+
+window.set=set;
+window.tog=(id)=>{const o={...S.open};o[id]=!o[id];set({open:o});};
+window.togFav=(id)=>{set({favs:S.favs.includes(id)?S.favs.filter(x=>x!==id):[...S.favs,id]});};
+window.setLmp=(v)=>set({lmpTmp:v,lmpErr:""});
+window.setDpa=(v)=>set({dpaTmp:v});
+window.doStart=()=>{if(!S.lmpTmp){set({lmpErr:"Merci d entrer une date."});return;}const w=gW(S.lmpTmp);if(w<0||w>44){set({lmpErr:"Cette date ne correspond pas a une grossesse."});return;}set({lmp:S.lmpTmp,dpa:S.dpaTmp||null,scr:"app",tab:"home"});};
+window.doFood=()=>{const q=(document.getElementById("fs")?.value||"").toLowerCase().trim();if(!q){set({foodRes:null});return;}// Recherche souple par tags et texte
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");const qn=norm(q);const f=FOOD.find(x=>[x.n,...(x.tags||[])].some(t=>norm(t).includes(qn)));set({foodRes:f||"nf"});};
+window.addAppt=()=>{const l=document.getElementById("al")?.value;const d=document.getElementById("ad")?.value;if(!l||!d)return;set({cAppts:[...S.cAppts,{id:Date.now(),l,date:d,i:"📍",custom:true}],cForm:false});};
+window.delAppt=(id)=>set({cAppts:S.cAppts.filter(x=>String(x.id)!==String(id))});
+window.saveJournal=()=>{const t=(document.getElementById("jt")?.value||"").trim();if(!t)return;set({jEntries:[{id:Date.now(),date:new Date().toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}),text:t,mood:S.jMood,cat:S.jCat},...S.jEntries],jForm:false});};
+window.delJournal=(id)=>set({jEntries:S.jEntries.filter(x=>x.id!==id)});
+window.saveWStart=()=>{const v=parseFloat(document.getElementById("ws")?.value);if(!v||v<30||v>200)return;set({wStart:v});};
+window.addW2=()=>{const d=document.getElementById("wd")?.value;const v=parseFloat(document.getElementById("wv")?.value);if(!d||!v||v<30||v>200)return;
+// Alerte variation brusque
+if(S.wList.length>0){const last=S.wList[S.wList.length-1].v;if(Math.abs(v-last)>3)alert("Variation de poids importante detectee ("+Math.abs(v-last).toFixed(1)+"kg). Mentionnes-le a ton medecin.");}
+const l=[...S.wList,{d,v}].sort((a,b)=>a.d>b.d?1:-1);set({wList:l});};
+window.addKick=()=>{if(!S.kickSession)return;const now=Date.now();set({kicks:[...S.kicks,now],kickCount:S.kickCount+1});};
+window.startKick=()=>set({kickSession:true,kickStart:Date.now(),kickCount:0,kicks:[]});
+window.stopKick=()=>{if(S.kickCount>0){const mins=Math.round((Date.now()-S.kickStart)/60000);set({kickSession:false,kickHistory:[...S.kickHistory,{date:new Date().toLocaleDateString("fr-FR",{day:"numeric",month:"short"}),count:S.kickCount,mins}]});}else set({kickSession:false});};
+window.togV=(id)=>{const v={...S.vChecks};v[id]=!v[id];set({vChecks:v});};
+window.doShare=()=>set({shareModal:true});
+window.saveMatNum=()=>{const v=document.getElementById("materniteInput")?.value;if(v)set({materniteNum:v,materniteForm:false});};
+window.callNum=(n)=>{window.location.href="tel:"+n.replace(/\s/g,"");};
+window.resetApp=()=>{if(confirm("Reinitialiser toutes les donnees ? Cette action est irreversible.")){localStorage.removeItem("momToBeState");S=Object.assign({},DEFAULTS);draw();}};
+
+// ─── COMPOSANTS ──────────────────────────────────────────────────────────────
+function star(id){const on=S.favs.includes(id);return `<button onclick="togFav('${id}')" aria-label="${on?"Retirer des favoris":"Ajouter aux favoris"}" style="background:none;border:none;cursor:pointer;font-size:14px;padding:1px;color:${on?R.roseD:R.tL}">${on?"★":"☆"}</button>`;}
+function pb(v,tot){return `<div class="pbar"><div class="pfill" style="width:${Math.min(100,Math.round(v/tot*100))}%"></div></div>`;}
+function discBottom(){return `<div class="disc">⚕️ Ces informations ne remplacent pas une consultation medicale. En cas de doute, consultez votre medecin ou sage-femme.</div>`;}
+
+// ─── URGENCE MODAL ───────────────────────────────────────────────────────────
+function urgModal(){return `<div class="modal-bg" onclick="set({urgModal:false})">
+<div class="modal" onclick="event.stopPropagation()">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+<h3 style="font-family:'Playfair Display',serif;color:${R.red};font-size:17px;margin:0">🚨 Urgences</h3>
+<button onclick="set({urgModal:false})" style="background:none;border:none;cursor:pointer;font-size:20px;color:${R.tL}">×</button>
+</div>
+<button onclick="callNum('15')" class="btn-urg" style="width:100%;margin-bottom:8px;padding:14px;font-size:15px">📞 Appeler le 15 (SAMU)</button>
+${S.materniteNum?`<button onclick="callNum('${S.materniteNum}')" class="btn-urg" style="width:100%;margin-bottom:8px;background:linear-gradient(135deg,#C05621,#9C4221);padding:14px;font-size:14px">📞 Ma maternite : ${S.materniteNum}</button>`:""}
+${!S.materniteForm?`<button onclick="set({materniteForm:true})" class="btn-sm" style="width:100%;margin-bottom:10px">${S.materniteNum?"Modifier":"+ Enregistrer le numero de ma maternite"}</button>`:
+`<div class="card" style="margin-bottom:8px"><input type="tel" id="materniteInput" placeholder="Ex: 03 20 44 69 00" value="${S.materniteNum}"><button class="btn-rose" onclick="saveMatNum()" style="padding:8px;font-size:12px">Enregistrer</button></div>`}
+<div class="card" style="background:#FFF5F5;border:1px solid #FEB2B2">
+<p style="margin:0 0 6px;font-weight:700;color:${R.red};font-size:11px">Quand appeler le 15 ou aller a la maternite ?</p>
+${["Saignements abondants","Douleur abdominale severe ou pelvienne","Fievre superieure a 38C","Perte de liquide amniotique","Bebe ne bouge plus (apres 28 SA)","Maux de tete intenses + troubles visuels","Contractions regulieres avant 37 SA","Chute ou choc sur le ventre"].map(s=>`<p style="margin:0 0 2px;color:#742A2A;font-size:10px">• ${s}</p>`).join("")}
+</div>
+</div>
+</div>`;}
+
+// ─── PARTAGE MODAL ───────────────────────────────────────────────────────────
+function shareModalHTML(){const w=S.lmp?gW(S.lmp):20;const b=gBaby(w);const due=S.lmp?gDue(S.lmp,S.dpa):null;const dLeft=due?Math.max(0,Math.ceil((due-new Date())/864e5)):null;
+return `<div class="modal-bg" onclick="set({shareModal:false})">
+<div class="modal" onclick="event.stopPropagation()">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+<h3 style="font-family:'Playfair Display',serif;color:${R.roseD};font-size:17px;margin:0">Partager ma semaine</h3>
+<button onclick="set({shareModal:false})" style="background:none;border:none;cursor:pointer;font-size:20px;color:${R.tL}">×</button>
+</div>
+<div style="background:linear-gradient(135deg,#FFF0F5,#F5EAF8);border-radius:18px;padding:20px;text-align:center;margin-bottom:14px;border:2px solid ${R.rose}">
+<div style="font-size:50px;margin-bottom:8px">${b.e}</div>
+<p style="font-family:'Playfair Display',serif;font-size:22px;font-weight:900;color:${R.roseD};margin:0 0 4px">Semaine ${w} 🌸</p>
+<p style="color:${R.text};font-size:13px;margin:0 0 4px">Mon bebe a la taille de <strong>${b.f}</strong></p>
+<p style="color:${R.tL};font-size:12px;margin:0 0 10px">${b.s} · ${dLeft!==null?`Plus que ${dLeft} jours`:""}</p>
+<p style="color:${R.tL};font-size:11px;font-style:italic;margin:0 0 10px">"${b.fun}"</p>
+<div style="background:linear-gradient(135deg,${R.rose},${R.lilacD});border-radius:10px;padding:6px 12px">
+<p style="color:#fff;font-size:11px;font-weight:700;margin:0">MomToBe · Ton compagnon grossesse 🌸</p>
+</div>
+</div>
+<p style="color:${R.tL};font-size:11px;text-align:center;margin-bottom:12px">Fais une capture d ecran de cette carte et partage-la !</p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+${[["📸 Instagram","#E1306C"],["💬 WhatsApp","#25D366"],["📘 Facebook","#1877F2"],["✉️ Message","#888"]].map(([l,c])=>`<button onclick="set({shareModal:false})" style="background:${c};color:#fff;border:none;border-radius:10px;padding:10px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">${l}</button>`).join("")}
+</div>
+</div>
+</div>`;}
+
+// ─── BÉBÉ MODAL ──────────────────────────────────────────────────────────────
+function babyModal(){const w=gW(S.lmp);const b=gBaby(w);return `<div class="modal-bg" onclick="set({modal:null})">
+<div class="modal" onclick="event.stopPropagation()">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+<h3 style="font-family:'Playfair Display',serif;color:${R.roseD};font-size:17px;margin:0">Semaine ${w}</h3>
+<button onclick="set({modal:null})" style="background:none;border:none;cursor:pointer;font-size:20px;color:${R.tL}">×</button>
+</div>
+<div style="text-align:center;margin-bottom:12px">
+<div style="font-size:52px;margin-bottom:6px">${b.e}</div>
+<p style="margin:0 0 2px;font-weight:800;color:${R.text};font-size:15px">Taille de <strong>${b.f}</strong></p>
+<p style="margin:0 0 8px;color:${R.tL};font-size:12px">Environ <strong>${b.s}</strong></p>
+<button onclick="set({modal:null,shareModal:true})" style="background:linear-gradient(135deg,${R.rose},${R.lilacD});color:#fff;border:none;border-radius:99px;padding:7px 16px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit">Partager cette semaine 🔗</button>
+</div>
+<div class="card" style="background:rgba(201,184,232,0.2);border:1px solid ${R.lilac};margin-bottom:12px">
+<p style="margin:0 0 2px;font-weight:700;color:${R.lilacD};font-size:11px">Le sais-tu ?</p>
+<p style="margin:0;color:${R.text};font-size:12px;line-height:1.5">${b.fun}</p>
+</div>
+<p style="margin:0 0 8px;font-weight:800;color:${R.text};font-size:12px">Grandes etapes :</p>
+<div style="display:flex;flex-direction:column;gap:6px">
+${b.m.map((ms,i)=>`<div style="display:flex;gap:8px;align-items:flex-start"><div style="width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,${R.rose},${R.roseD});display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;flex-shrink:0;font-weight:700">${i+1}</div><p style="margin:0;color:${R.text};font-size:11px;line-height:1.5;padding-top:2px">${ms}</p></div>`).join("")}
+</div>
+</div>
+</div>`;}
+
+// ─── SYMPTÔMES CARD ──────────────────────────────────────────────────────────
+function sympCard(w){const tri=gTri(w);const d=SYMP[tri];const t=S.sympTab;const op=S.sympOpen;const triL=["","1er trim.","2eme trim.","3eme trim."][tri];
+return `<div class="card">
+<p style="margin:0 0 8px;font-weight:800;color:${R.text};font-size:12px">🩺 Symptomes — ${triL}</p>
+<div style="display:flex;gap:4px;margin-bottom:8px">
+<button onclick="set({sympTab:'ok',sympOpen:null})" style="flex:1;border:none;border-radius:99px;padding:5px;font-size:11px;cursor:pointer;font-family:inherit;font-weight:${t==="ok"?700:500};background:${t==="ok"?R.sageD:R.roseL};color:${t==="ok"?"#fff":R.tL}">✅ Normaux</button>
+<button onclick="set({sympTab:'urg',sympOpen:null})" style="flex:1;border:none;border-radius:99px;padding:5px;font-size:11px;cursor:pointer;font-family:inherit;font-weight:${t==="urg"?700:500};background:${t==="urg"?R.red:R.roseL};color:${t==="urg"?"#fff":R.tL}">🚨 Consulter</button>
+</div>
+${t==="ok"?`${d.ok.map((s,i)=>{const id="so"+i;const io=op===id;return `<div class="sym-ok" onclick="set({sympOpen:'${op}'==='${id}'?null:'${id}'"})"><div style="display:flex;justify-content:space-between"><p style="margin:0;font-weight:600;color:${R.text};font-size:11px">${s.s}</p><span style="color:${R.tL};font-size:11px">${io?"−":"+"}</span></div>${io?`<p style="margin:4px 0 0;color:${R.tL};font-size:10px;line-height:1.5;border-top:1px solid rgba(168,197,160,0.3);padding-top:4px">${s.d}</p>`:""}</div>`;}).join("")}`
+:`<div style="background:#FFF5F5;border-radius:8px;padding:6px 8px;margin-bottom:6px;border:1px solid #FEB2B2"><p style="margin:0;color:${R.red};font-size:10px;font-weight:700">En cas de doute : le 15, ta maternite, ou urgences gynecos.</p></div>${d.urg.map((s,i)=>{const id="su"+i;const io=op===id;return `<div class="sym-urg" onclick="set({sympOpen:'${op}'==='${id}'?null:'${id}'"})"><div style="display:flex;justify-content:space-between"><p style="margin:0;font-weight:700;color:${R.red};font-size:11px">${s.s}</p><span style="color:${R.tL};font-size:11px">${io?"−":"+"}</span></div>${io?`<p style="margin:4px 0 0;color:#742A2A;font-size:10px;line-height:1.5;border-top:1px solid #FEB2B2;padding-top:4px">${s.d}</p>`:""}</div>`;}).join("")}`}
+</div>`;}
+
+// ─── DASHBOARD ───────────────────────────────────────────────────────────────
+function dashboard(){const w=gW(S.lmp),due=gDue(S.lmp,S.dpa);const dL=Math.max(0,Math.ceil((due-new Date())/864e5));const b=gBaby(w);const tri=gTri(w);const triL=["","1er trimestre","2eme trimestre","3eme trimestre"][tri];const next=MED.find(e=>e.w>w);const FACTS=["Le foetus peut gouter via le liquide amniotique des 15 SA.","Ton volume sanguin augmente de 50% pour nourrir bebe.","Bebe reconnait ta voix in utero, c est prouve !","Son coeur bat 140-160 fois/min, 2x plus vite que le tien.","Les empreintes digitales de bebe sont formees des la semaine 17.","Bebe peut avoir le hoquet in utero !"];const fact=FACTS[w%FACTS.length];
+return `<div class="page fi">
+<div class="card" style="background:linear-gradient(135deg,rgba(242,164,164,0.13),rgba(245,201,160,0.18))">
+<div style="display:flex;justify-content:space-between;align-items:flex-start">
+<div><p style="margin:0 0 1px;font-size:10px;color:${R.tL};font-weight:700">${triL}</p><h2 style="margin:0;font-family:'Playfair Display',serif;font-size:32px;color:${R.roseD};line-height:1">S${w}</h2><p style="margin:1px 0 0;font-size:10px;color:${R.tL}">Semaine d amenorrhee</p></div>
+<div style="text-align:right"><p style="margin:0 0 1px;font-size:10px;color:${R.tL}">Terme dans</p><p style="margin:0;font-size:22px;font-weight:900;color:${R.roseD}">${dL}</p><p style="margin:0;font-size:10px;color:${R.tL}">jours</p>${S.dpa?`<p style="margin:2px 0 0;font-size:9px;color:${R.sageD}">DPA echo ✓</p>`:""}
+<button onclick="doShare()" style="margin-top:4px;background:linear-gradient(135deg,${R.rose},${R.lilacD});color:#fff;border:none;border-radius:99px;padding:3px 8px;font-size:9px;font-weight:700;cursor:pointer;font-family:inherit">Partager 🔗</button></div>
+</div>
+<div style="margin-top:8px"><div style="display:flex;justify-content:space-between;margin-bottom:2px"><span style="font-size:10px;color:${R.tL}">Progression</span><span style="font-size:10px;font-weight:700;color:${R.roseD}">${Math.min(100,Math.round(w/40*100))}%</span></div>${pb(w,40)}</div>
+</div>
+${!S.dpa?`<div class="card" style="background:rgba(168,197,160,0.15);border:1px solid ${R.sage};padding:9px 12px"><div style="display:flex;gap:7px;align-items:center"><span>🔊</span><div><p style="margin:0 0 1px;font-weight:700;color:${R.sageD};font-size:11px">Tu as fait ton echo de datation ?</p><p style="margin:0 0 3px;color:${R.tL};font-size:10px">Entre ta date de terme (DPA) pour plus de precision</p><div style="display:flex;gap:5px"><input type="date" id="dpaInput" style="flex:1;margin:0;font-size:11px;padding:5px 8px"><button onclick="set({dpa:document.getElementById('dpaInput').value||null})" class="btn-sm">Valider</button></div></div></div></div>`:""}
+<div class="card" onclick="set({modal:'baby'})" style="cursor:pointer;border:2px solid ${R.roseL}">
+<div style="display:flex;gap:10px;align-items:center">
+<div style="width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,${R.roseL},${R.peach});display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">${b.e}</div>
+<div style="flex:1"><div style="display:flex;justify-content:space-between"><p style="margin:0 0 1px;font-weight:800;color:${R.text};font-size:12px">Bebe cette semaine</p><div style="display:flex;gap:2px;align-items:center">${star("baby")}<span style="font-size:9px;color:${R.roseD};font-weight:700">Voir +</span></div></div><p style="margin:0 0 1px;color:${R.tL};font-size:11px">Taille de <strong>${b.f}</strong> — ${b.s}</p><p style="margin:0;color:${R.tL};font-size:10px">${b.fun}</p></div>
+</div>
+</div>
+${w>=28?`<div class="card" style="background:rgba(201,184,232,0.15);border:2px solid ${R.lilac};cursor:pointer" onclick="set({tab:'kicks'})"><div style="display:flex;justify-content:space-between;align-items:center"><div><p style="margin:0 0 1px;font-weight:800;color:${R.lilacD};font-size:12px">👶 Tracker mouvements</p><p style="margin:0;color:${R.tL};font-size:11px">Compter les coups de pied de bebe</p></div><div style="width:36px;height:36px;border-radius:50%;background:${R.lilac};display:flex;align-items:center;justify-content:center;font-size:18px">👶</div></div></div>`:""}
+<div class="card" style="background:rgba(201,184,232,0.2);border:1px solid ${R.lilac}">
+<div style="display:flex;gap:7px"><span>🌟</span><div><p style="margin:0 0 1px;font-weight:700;color:${R.lilacD};font-size:11px">Le sais-tu ?</p><p style="margin:0;color:${R.text};font-size:11px;line-height:1.5">${fact}</p></div></div>
+</div>
+${sympCard(w)}
+${next?`<div class="card" onclick="set({tab:'calendar'})" style="background:rgba(168,197,160,0.2);border:1px solid ${R.sage};cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center"><div><p style="margin:0 0 1px;font-weight:700;color:${R.sageD};font-size:11px">Prochain rendez-vous</p><p style="margin:0;color:${R.text};font-weight:700;font-size:11px">${next.i} ${next.l}</p><p style="margin:0;color:${R.tL};font-size:10px">SA ${next.w}-${next.wE} · ${fmtS(addW(S.lmp,next.w))} — ${fmtS(addW(S.lmp,next.wE))}</p></div><span style="color:${R.sageD}">›</span></div></div>`:""}
+<div class="card" style="background:rgba(201,184,232,0.2);border:1px solid ${R.lilac};text-align:center">
+<p style="margin:0 0 1px;font-weight:700;color:${R.lilacD};font-size:11px">Date theorique d accouchement</p>
+<p style="margin:0;font-size:16px;font-weight:900;color:${R.lilacD}">${fmtL(due)}</p>
+${S.dpa?`<p style="margin:2px 0 0;font-size:10px;color:${R.sageD}">Calculee d apres ton echo de datation</p>`:`<p style="margin:2px 0 0;font-size:10px;color:${R.tL}">D apres ta DDR — affine avec ton echo ↑</p>`}
+</div>
+${discBottom()}
+</div>`;}
+
+// ─── KICK TRACKER ─────────────────────────────────────────────────────────────
+function kickTracker(){const history=S.kickHistory||[];
+return `<div class="page fi">
+<h3 style="font-family:'Playfair Display',serif;color:${R.roseD};font-size:16px;margin:0 0 5px">👶 Mouvements de bebe</h3>
+<div class="card" style="background:rgba(201,184,232,0.15);border:1px solid ${R.lilac};margin-bottom:8px">
+<p style="margin:0 0 3px;font-weight:700;color:${R.lilacD};font-size:12px">A partir de 28 SA</p>
+<p style="margin:0;color:${R.text};font-size:11px;line-height:1.5">Compte les mouvements de bebe pour verifier son bien-etre. Tu dois sentir <strong>au moins 10 mouvements en 2 heures</strong>. Si bebe bouge moins que d habitude apres 28 SA, consulte immediatement.</p>
+</div>
+${!S.kickSession?`
+<button onclick="startKick()" class="btn-rose" style="margin-bottom:8px">Demarrer une session</button>
+${history.length>0?`<div class="card"><p style="margin:0 0 6px;font-weight:700;color:${R.text};font-size:12px">Historique</p>${history.slice(-5).reverse().map(h=>`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid ${R.roseL}"><span style="font-size:11px;color:${R.tL}">${h.date}</span><span style="font-size:11px;font-weight:700;color:${R.roseD}">${h.count} mouvements en ${h.mins} min</span></div>`).join("")}</div>`:""}`
+:`<div class="card" style="text-align:center;border:2px solid ${R.lilac};background:rgba(201,184,232,0.1)">
+<p style="margin:0 0 6px;color:${R.tL};font-size:11px">Session en cours</p>
+<div style="font-size:52px;font-weight:900;color:${R.lilacD};margin:8px 0">${S.kickCount}</div>
+<p style="margin:0 0 12px;color:${R.tL};font-size:11px">mouvements detectes</p>
+<button onclick="addKick()" style="width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,${R.lilac},${R.lilacD});color:#fff;border:none;font-size:28px;cursor:pointer;box-shadow:0 4px 18px rgba(123,94,167,0.35);margin-bottom:10px" aria-label="Compter un mouvement">👶</button>
+<p style="margin:0 0 10px;color:${R.tL};font-size:10px">Appuie a chaque mouvement senti</p>
+<button onclick="stopKick()" class="btn-sm">Terminer la session</button>
+${S.kickCount>=10?`<div style="margin-top:8px;background:rgba(168,197,160,0.3);border-radius:8px;padding:8px"><p style="margin:0;color:${R.sageD};font-size:11px;font-weight:700">Super ! 10 mouvements. Bebe va bien !</p></div>`:""}
+</div>`}
+<div class="card" style="background:#FFF5F5;border:1px solid #FEB2B2;margin-top:8px">
+<p style="margin:0 0 3px;font-weight:700;color:${R.red};font-size:11px">🚨 Quand consulter ?</p>
+<p style="margin:0;color:#742A2A;font-size:10px;line-height:1.5">Bebe bouge moins que d habitude apres 28 SA, ou moins de 10 mouvements en 2 heures : appelle ta maternite immediatement. Ne pas attendre le lendemain.</p>
+</div>
+${discBottom()}
+</div>`;}
+
+// ─── AGENDA ──────────────────────────────────────────────────────────────────
+function calendar(){const w=gW(S.lmp);const all=[...MED.map((e,i)=>({...e,id:"m"+i,ds:addW(S.lmp,e.w),de:addW(S.lmp,e.wE)})),...S.cAppts.map(e=>({...e,id:String(e.id),ds:new Date(e.date),de:new Date(e.date),w:null}))].sort((a,b)=>a.ds-b.ds);
+return `<div class="page fi">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+<h3 style="font-family:'Playfair Display',serif;color:${R.roseD};font-size:16px;margin:0">Agenda medical</h3>
+<button class="btn-sm" onclick="set({cForm:!${S.cForm}})">${S.cForm?"Annuler":"+ Ajouter"}</button>
+</div>
+${S.cForm?`<div class="card" style="border:2px solid ${R.rose};margin-bottom:7px"><input type="text" id="al" placeholder="Nom du rendez-vous *"><input type="date" id="ad"><button class="btn-rose" onclick="addAppt()" style="font-size:12px;padding:8px">Enregistrer</button></div>`:""}
+<div style="display:flex;flex-direction:column;gap:4px">
+${all.map((ev,i)=>{const past=ev.ds<new Date();const cur=ev.w&&Math.abs(ev.w-w)<=2;const io=S.open["c"+ev.id];return `<div style="display:flex;gap:6px;align-items:flex-start;opacity:${past&&!ev.custom?0.55:1}"><div style="display:flex;flex-direction:column;align-items:center;flex-shrink:0"><div style="width:28px;height:28px;border-radius:50%;background:${past&&!ev.custom?"#E0D8D8":cur?R.rose:ev.custom?R.peach:R.roseL};display:flex;align-items:center;justify-content:center;font-size:11px;box-shadow:${cur?`0 0 0 2px ${R.rose}`:"none"}">${past&&!ev.custom?"✓":ev.i}</div>${i<all.length-1?`<div style="width:2px;height:10px;background:${past&&!ev.custom?"#E0D8D8":R.roseL};margin:1px 0"></div>`:""}</div><div style="flex:1"><div style="display:flex;justify-content:space-between"><div><p style="margin:0;font-weight:${cur?800:600};color:${cur?R.roseD:R.text};font-size:11px">${ev.l}${cur?` <span style="background:${R.rose};color:#fff;border-radius:99px;font-size:9px;padding:1px 5px">Maintenant</span>`:""}</p><p style="margin:0;font-size:9px;color:${R.tL}">${ev.w?`SA ${ev.w}-${ev.wE} · `:""} ${fmtS(ev.ds)}${ev.ds.getTime()!==ev.de.getTime()?` — ${fmtS(ev.de)}`:""}</p></div><div style="display:flex;gap:1px">${ev.d?`<button onclick="tog('c${ev.id}')" aria-label="Infos" style="background:none;border:none;cursor:pointer;color:${R.tL};font-size:11px">ℹ</button>`:""}${ev.custom?`<button onclick="delAppt('${ev.id}')" aria-label="Supprimer" style="background:none;border:none;cursor:pointer;color:${R.tL};font-size:12px">×</button>`:""}</div></div>${io&&ev.d?`<div class="card" style="margin:4px 0 1px;background:rgba(168,197,160,0.1);border:1px solid rgba(168,197,160,0.3);padding:5px 8px"><p style="margin:0;color:${R.text};font-size:10px;line-height:1.5">${ev.d}</p></div>`:""}</div></div>`;}).join("")}
+</div>${discBottom()}</div>`;}
+
+// ─── CONSEILS ─────────────────────────────────────────────────────────────────
+function adviceScreen(){const t=S.advTab;
+return `<div class="page fi">
+<div class="tabs">${[["food","Aliments"],["sup","Supplements"],["med","Medicaments"],["sport","Sport"],["conseils","Conseils"],["bref","En bref"]].map(([id,l])=>`<button class="tab ${t===id?"tab-on":"tab-off"}" onclick="set({advTab:'${id}'})">${l}</button>`).join("")}</div>
+${t==="food"?foodT():t==="sup"?supT():t==="med"?medT():t==="sport"?sportT():t==="conseils"?conseilsT():brefT()}
+${discBottom()}</div>`;}
+
+function foodT(){const r=S.foodRes;return `<div class="card" style="background:rgba(201,184,232,0.2);border:1px solid ${R.lilac};margin-bottom:7px">
+<p style="margin:0 0 4px;font-weight:700;color:${R.lilacD};font-size:11px">Cet aliment est-il autorise ?</p>
+<div style="display:flex;gap:4px"><input type="text" id="fs" placeholder="Ex: mortadelle, camembert, oeuf..." style="flex:1;margin:0" onkeydown="if(event.key==='Enter')doFood()"><button class="btn-sm" onclick="doFood()">OK</button></div>
+${r&&r!=="nf"?`<div style="margin-top:6px;padding:7px 9px;border-radius:8px;background:${r.s==="oui"?"rgba(168,197,160,0.33)":r.s==="non"?"rgba(242,164,164,0.33)":"rgba(245,201,160,0.44)"}"><p style="margin:0 0 2px;font-weight:700;color:${R.text};font-size:12px">${r.s==="oui"?"✅":r.s==="non"?"⛔":"⚠️"} ${esc(r.n)}</p><p style="margin:0;color:${R.text};font-size:11px;line-height:1.5">${r.d}</p></div>`:""}
+${r==="nf"?`<p style="margin:5px 0 0;color:${R.tL};font-size:10px">Non trouve. En cas de doute, demandez a votre medecin ou consultez lecrat.fr</p>`:""}
+</div>
+${[{s:"non",l:"⛔ Interdits"},{s:"attention",l:"⚠️ Avec precautions"},{s:"oui",l:"✅ Autorises"}].map(({s,l})=>`<p style="font-weight:800;color:${R.text};font-size:12px;margin:0 0 3px">${l}</p>${FOOD.filter(f=>f.s===s).map((item,i)=>{const id="fd"+s+i;const io=S.open[id];return `<div class="card" style="margin-bottom:3px;background:${s==="non"?"rgba(242,164,164,0.08)":s==="attention"?"rgba(245,201,160,0.2)":"rgba(168,197,160,0.08)"}" onclick="tog('${id}')"><div style="display:flex;justify-content:space-between"><p style="margin:0;font-weight:600;color:${R.text};font-size:11px">${item.n}</p><span style="color:${R.tL};font-size:11px">${io?"−":"+"}</span></div>${io?`<p style="margin:4px 0 0;color:${R.tL};font-size:11px;line-height:1.5;border-top:1px solid ${R.roseL};padding-top:4px">${item.d}</p>`:""}</div>`;}).join("")}<div style="margin-bottom:6px"></div>`).join("")}`;}
+
+function supT(){return SUPPS.map((s,i)=>{const id="sp"+i;const io=S.open[id];return `<div class="card" style="border-left:4px solid ${s.c};margin-bottom:5px" onclick="tog('${id}')"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div style="display:flex;gap:7px;flex:1"><span style="font-size:19px;flex-shrink:0">${s.i}</span><div><div style="display:flex;gap:3px;align-items:center"><p style="margin:0 0 1px;font-weight:800;color:${R.text};font-size:12px">${s.n}</p>${star("fsp"+i)}</div><p style="margin:0 0 1px;color:${R.roseD};font-size:10px;font-weight:700">${s.dose}</p><p style="margin:0;color:${R.tL};font-size:10px">${s.when}</p></div></div><span style="color:${R.tL};font-size:12px">${io?"−":"+"}</span></div>${io?`<div style="margin-top:6px;border-top:1px solid ${R.roseL};padding-top:6px"><p style="margin:0 0 2px;color:${R.text};font-size:11px;line-height:1.5">${s.d}</p><p style="margin:0;font-size:10px;color:${R.tL}">Sources : ${s.src}</p></div>`:""}</div>`;}).join("");}
+
+function medT(){return `<div class="card" style="background:rgba(242,164,164,0.2);border:1px solid ${R.rose};margin-bottom:7px"><p style="margin:0;color:${R.roseD};font-size:11px;font-weight:700">Toujours demander l avis de ton medecin ou sage-femme avant de prendre un medicament.</p></div>`+MEDS.map((m,i)=>{const id="md"+i;const io=S.open[id];return `<div class="card" style="margin-bottom:3px;border-left:4px solid ${m.s==="non"?R.red:m.s==="ordo"?R.peach:R.sage}" onclick="tog('${id}')"><div style="display:flex;justify-content:space-between;align-items:center"><div><p style="margin:0;font-weight:700;color:${R.text};font-size:12px">${m.n}</p><p style="margin:0;font-size:10px;color:${R.tL}">${m.u}</p></div><span style="font-size:10px;font-weight:700;padding:2px 6px;border-radius:99px;background:${m.s==="non"?"rgba(242,164,164,0.5)":m.s==="ordo"?"rgba(245,201,160,0.8)":"rgba(168,197,160,0.4)"};color:${m.s==="non"?R.roseD:m.s==="ordo"?"#8A5000":R.sageD}">${m.s==="non"?"Interdit":m.s==="ordo"?"Ordo":"OK"}</span></div>${io?`<p style="margin:5px 0 0;color:${R.text};font-size:11px;line-height:1.5;border-top:1px solid ${R.roseL};padding-top:5px">${m.d}</p>`:""}</div>`;}).join("");}
+
+function sportT(){return `<div class="card" style="background:rgba(168,197,160,0.2);border:1px solid ${R.sage};margin-bottom:7px"><p style="margin:0 0 2px;font-weight:800;color:${R.sageD};font-size:12px">La recommandation OMS</p><p style="margin:0;color:${R.text};font-size:12px;line-height:1.6">L OMS recommande <strong>30 minutes d activites douces a moderees par jour</strong>, soit 150 minutes par semaine.</p></div>${[{i:"🚶",t:"Marche",d:"L activite la plus simple. 30 min/jour tout au long de la grossesse."},{i:"🏊",t:"Natation",d:"Excellent pour le dos. L eau soulage le poids du ventre. Recommande jusqu a l accouchement."},{i:"🧘",t:"Yoga prenatal",d:"Souplesse et gestion du stress. Cherche un cours dedie aux femmes enceintes."},{i:"🚴",t:"Velo d appartement",d:"Bon cardio sans risque de chute. A preferer au velo exterieur au T3."}].map((item,i)=>{const id="srok"+i;const io=S.open[id];return `<div class="card" style="margin-bottom:3px;border-left:4px solid ${R.sage}" onclick="tog('${id}')"><div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:7px;align-items:center"><span style="font-size:14px">${item.i}</span><p style="margin:0;font-weight:700;color:${R.text};font-size:11px">${item.t}</p></div><span style="color:${R.tL};font-size:12px">${io?"−":"+"}</span></div>${io?`<p style="margin:6px 0 0;color:${R.tL};font-size:11px;line-height:1.5;border-top:1px solid ${R.roseL};padding-top:5px">${item.d}</p>`:""}</div>`;}).join("")}<p style="font-weight:800;color:${R.text};font-size:12px;margin:8px 0 5px">🚫 A eviter</p>${[{i:"🥊",t:"Sports de contact",d:"Risque de choc sur le ventre. A eviter totalement."},{i:"⛷️",t:"Ski, equitation, sports de glisse",d:"Risque de chute trop important."},{i:"🤿",t:"Plongee sous-marine",d:"Variations de pression dangereuses pour bebe. Interdit."}].map((item,i)=>{const id="srnok"+i;const io=S.open[id];return `<div class="card" style="margin-bottom:3px;border-left:4px solid ${R.red}" onclick="tog('${id}')"><div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:7px;align-items:center"><span style="font-size:14px">${item.i}</span><p style="margin:0;font-weight:700;color:${R.text};font-size:11px">${item.t}</p></div><span style="color:${R.tL};font-size:12px">${io?"−":"+"}</span></div>${io?`<p style="margin:6px 0 0;color:${R.tL};font-size:11px;line-height:1.5;border-top:1px solid ${R.roseL};padding-top:5px">${item.d}</p>`:""}</div>`;}).join("")}`;}
+
+function conseilsT(){const FICHES=[{i:"😴",t:"Sommeil",c:R.lilac,items:[{e:"↩️",t:"Dormir sur le cote gauche",d:"A partir du T2, cela ameliore la circulation vers bebe et reduit la pression sur l aorte."},{e:"🛏️",t:"Coussin de maternite",d:"Un coussin en U ou en C entre les genoux soulage le dos et facilite l endormissement."},{e:"🚰",t:"Boire peu apres 19h",d:"Limite les levers nocturnes. Bien s hydrater dans la journee."},{e:"🌡️",t:"Reflux la nuit",d:"Surelevers la tete du lit ou dors avec plus d oreillers. Ne pas manger dans les 2h avant de dormir."}]},{i:"💑",t:"Sexualite",c:R.rose,items:[{e:"✅",t:"Generalement possible",d:"Les rapports sont sans danger pendant la grossesse. Bebe est protege par le liquide amniotique et le col."},{e:"⚠️",t:"Demander avis si...",d:"Placenta praevia, saignements inexpliques, menace d accouchement premature, col court, rupture des membranes. N hesite pas a en parler a ta sage-femme."}]},{i:"✈️",t:"Voyage",c:R.peach,items:[{e:"✈️",t:"Avion",d:"Generalement possible jusqu a 36 SA pour vols courts. Verifier conditions de la compagnie. Marcher, s hydrater, bas de contention."},{e:"🚗",t:"Voiture",d:"Ceinture sous le ventre et entre les seins. Pause toutes les 2 heures minimum."},{e:"🌍",t:"Pays a risque",d:"Eviter pays paludisme, fievre jaune, eau non potable. Consulter le medecin avant tout voyage."},{e:"🏖️",t:"Chaleur",d:"Eviter les fortes chaleurs. Se proteger du soleil, bien s hydrater."}]},{i:"🦠",t:"Prevention infections",c:R.sage,items:[{e:"🙌",t:"Prevention CMV",d:"Laver les mains souvent. Ne pas finir les assiettes des enfants, ne pas partager couverts, verres ou brosses a dents."},{e:"🥩",t:"Prevention toxoplasmose",d:"Cuire la viande a coeur. Laver soigneusement fruits et legumes. Eviter la litiere du chat. Porter des gants pour jardiner."},{e:"😷",t:"Grippe et Covid",d:"Vaccin grippe recommande. Lavage des mains frequent. Ventiler les pieces."}]},{i:"🧠",t:"Sante mentale",c:R.lilac,items:[{e:"💬",t:"Entretien Prenatal Precoce (EPP)",d:"Propose au 4eme mois. Un moment pour parler de tes peurs, de ton projet de naissance et de ton moral. Demande-le a ta sage-femme."},{e:"💙",t:"Baby blues vs depression",d:"Le baby blues (pleurs, tristesse) est normal les premiers jours. Si cela dure plus de 2 semaines : c est peut-etre une depression post-partum. Parles-en a ton medecin."},{e:"🌸",t:"Prendre soin de toi",d:"Sophrologie, yoga, meditation, groupe de futures mamans. Tu n es pas seule et prendre soin de toi c est aussi prendre soin de bebe."}]}];
+return `<div style="display:flex;flex-direction:column;gap:5px">${FICHES.map((f,i)=>{const id="fi"+i;const io=S.open[id];return `<div class="card" style="border-left:4px solid ${f.c}" onclick="tog('${id}')"><div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:8px;align-items:center"><span style="font-size:20px">${f.i}</span><p style="margin:0;font-weight:800;color:${R.text};font-size:13px">${f.t}</p></div><span style="color:${R.tL};font-size:14px">${io?"−":"+"}</span></div>${io?`<div style="margin-top:8px;border-top:1px solid ${R.roseL};padding-top:8px;display:flex;flex-direction:column;gap:5px">${f.items.map(x=>`<div style="background:#FFFAF6;border-radius:8px;padding:7px 9px"><p style="margin:0 0 2px;font-weight:700;color:${R.text};font-size:11px">${x.e} ${x.t}</p><p style="margin:0;color:${R.tL};font-size:10px;line-height:1.5">${x.d}</p></div>`).join("")}</div>`:""}</div>`;}).join("")}</div>`;}
+
+function brefT(){return CHECKLIST.map((item,i)=>`<div class="card" style="background:${item.c}55;border:1px solid ${item.c};padding:7px 11px;margin-bottom:3px"><div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:6px;align-items:center"><span style="font-size:14px">${item.i}</span><p style="margin:0;font-weight:700;color:${R.text};font-size:11px">${item.t}</p></div>${star("b"+i)}</div></div>`).join("");}
+
+// ─── POIDS ────────────────────────────────────────────────────────────────────
+function weightS(){const tri=S.lmp?gTri(gW(S.lmp)):1;const reco=["","1-2 kg","4-5 kg","5-6 kg"][tri];const diff=S.wList.length>0?(S.wList[S.wList.length-1].v-S.wStart).toFixed(1):null;
+return `<div class="page fi">
+<h3 style="font-family:'Playfair Display',serif;color:${R.roseD};font-size:16px;margin:0 0 8px">⚖️ Suivi du poids</h3>
+<div class="card"><p style="margin:0 0 6px;font-weight:700;color:${R.text};font-size:12px">Recommandations (IMC normal)</p><div style="display:flex;gap:5px;flex-wrap:wrap">${[["T1","1-2 kg"],["T2","4-5 kg"],["T3","5-6 kg"],["Total","11-16 kg"]].map(([t,v])=>`<div style="background:${R.roseL};border-radius:8px;padding:5px 9px;text-align:center"><p style="margin:0;font-size:9px;color:${R.tL}">${t}</p><p style="margin:0;font-size:12px;font-weight:700;color:${R.roseD}">${v}</p></div>`).join("")}</div>${S.lmp?`<p style="margin:6px 0 0;color:${R.sageD};font-size:10px">Ce trimestre : <strong>${reco}</strong> recommandes</p>`:""}</div>
+${!S.wStart?`<div class="card"><p style="margin:0 0 5px;font-weight:700;color:${R.text};font-size:11px">Mon poids au debut de la grossesse</p><div style="display:flex;gap:5px;align-items:center"><input type="number" id="ws" placeholder="Ex: 62.5" step="0.1" min="30" max="200" style="flex:1;margin:0"><span style="color:${R.tL};font-size:11px">kg</span><button class="btn-sm" onclick="saveWStart()">OK</button></div></div>`
+:`<div class="card"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><p style="margin:0;font-weight:700;color:${R.text};font-size:11px">Ajouter une mesure</p><span style="font-size:10px;color:${R.tL}">Depart : ${S.wStart}kg</span></div><div style="display:flex;gap:4px;align-items:center"><input type="date" id="wd" value="${new Date().toISOString().split("T")[0]}" style="flex:1;margin:0"><input type="number" id="wv" placeholder="kg" step="0.1" min="30" max="200" style="width:65px;margin:0"><button class="btn-sm" onclick="addW2()">+</button></div></div>
+${S.wList.length>0?`<div class="card"><p style="margin:0 0 4px;font-weight:700;color:${R.text};font-size:11px">Courbe de poids</p>${wChart()}${diff!==null?`<p style="margin:4px 0 0;font-size:10px;color:${R.tL}">Prise totale : <strong style="color:${R.roseD}">+${diff}kg</strong></p>`:""}</div>`:""}
+<div class="card" style="background:rgba(168,197,160,0.2);border:1px solid ${R.sage}"><p style="margin:0;font-size:10px;color:${R.sageD};line-height:1.5">Une prise trop rapide ou insuffisante peut etre un signal. Mentionne-le a ton medecin.</p></div>`}
+${discBottom()}</div>`;}
+
+function wChart(){const e=S.wList;if(e.length<2)return `<p style="font-size:10px;color:${R.tL}">Ajoute au moins 2 mesures pour voir la courbe.</p>`;const W=300,H=100,pad=24;const vs=e.map(x=>x.v);const mn=Math.min(...vs)-0.5,mx=Math.max(...vs)+0.5,rng=mx-mn;const pts=e.map((x,i)=>{const px=pad+(i/(e.length-1))*(W-2*pad);const py=H-pad-((x.v-mn)/rng)*(H-2*pad);return `${px},${py}`;}).join(" ");return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><polyline points="${pts}" fill="none" stroke="${R.rose}" stroke-width="2" stroke-linecap="round"/>${e.map((x,i)=>{const px=pad+(i/(e.length-1))*(W-2*pad);const py=H-pad-((x.v-mn)/rng)*(H-2*pad);return `<circle cx="${px}" cy="${py}" r="3.5" fill="${R.roseD}"/><text x="${px}" y="${py-7}" text-anchor="middle" font-size="8" fill="${R.tL}">${x.v}kg</text>`;}).join("")}</svg>`;}
+
+// ─── JOURNAL ─────────────────────────────────────────────────────────────────
+function journalS(){const MOODS=["😊","😴","🤢","😢","🥰","😤","🌟","😰","🤩","😌"];const CATS=[{id:"all",l:"Tout"},{id:"feeling",l:"Ressenti"},{id:"symptom",l:"Symptome"},{id:"memory",l:"Souvenir"},{id:"movement",l:"Mouvement"},{id:"photo",l:"Photo"}];const shown=S.jFilter==="all"?S.jEntries:S.jEntries.filter(e=>e.cat===S.jFilter);
+return `<div class="page fi">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+<h3 style="font-family:'Playfair Display',serif;color:${R.roseD};font-size:16px;margin:0">Mon journal</h3>
+<button class="btn-sm" onclick="set({jForm:!${S.jForm}})">${S.jForm?"Fermer":"+ Note"}</button>
+</div>
+<div class="card" style="background:linear-gradient(135deg,rgba(250,212,212,0.4),rgba(201,184,232,0.25));border:1.5px solid ${R.rose};margin-bottom:10px;cursor:pointer" onclick="set({jForm:true})">
+<p style="margin:0 0 5px;font-weight:900;color:${R.roseD};font-size:13px;font-family:'Playfair Display',serif">📖 Note dans mon journal</p>
+<p style="margin:0 0 8px;color:${R.text};font-size:11px;line-height:1.6">Ce journal est <strong>ton espace rien qu a toi</strong>. Dans quelques mois, ces mots deviendront tes plus beaux souvenirs...</p>
+<div style="display:flex;flex-direction:column;gap:3px;margin-bottom:10px">
+${[{i:"💓",t:"Tes ressentis et emotions du moment"},{i:"🤰",t:"L evolution de ton ventre semaine apres semaine"},{i:"👶",t:"Les premiers coups de pied de bebe"},{i:"👨‍👩‍👧",t:"La reaction des freres et soeurs"},{i:"💬",t:"Ce que ton medecin t a dit"},{i:"📸",t:"Tes photos de grossesse a decrire"},{i:"💌",t:"Des lettres a ton bebe pour plus tard"},{i:"🌙",t:"Tes nuits, tes reves, tes insomnies"}].map(x=>`<div style="display:flex;gap:6px;align-items:center"><span style="font-size:12px">${x.i}</span><p style="margin:0;color:${R.tL};font-size:10px">${x.t}</p></div>`).join("")}
+</div>
+<div style="background:linear-gradient(135deg,${R.roseD},${R.lilacD});border-radius:12px;padding:12px 14px">
+<p style="margin:0 0 3px;font-weight:900;color:#fff;font-size:13px">✨ Album souvenir imprimable</p>
+<p style="margin:0 0 6px;color:rgba(255,255,255,0.9);font-size:10px;line-height:1.6">Transforme chaque note, chaque emotion en un magnifique album illustre. Un tresor eternel pour toi et ton enfant.</p>
+<div style="background:rgba(255,255,255,0.2);border-radius:8px;padding:6px 10px;text-align:center"><p style="margin:0;color:#fff;font-size:11px;font-weight:700">Decouvrir l album souvenir →</p></div>
+</div>
+</div>
+${S.jForm?`<div class="card" style="border:2px solid ${R.rose};margin-bottom:8px">
+<p style="margin:0 0 5px;font-weight:700;color:${R.roseD};font-size:11px">Comment tu te sens ?</p>
+<div style="display:flex;gap:3px;flex-wrap:wrap;margin-bottom:5px">${MOODS.map(m=>`<button onclick="set({jMood:'${m}'})" aria-label="Humeur ${m}" style="font-size:16px;border:2px solid ${S.jMood===m?R.rose:"transparent"};border-radius:99px;padding:1px;cursor:pointer;background:transparent">${m}</button>`).join("")}</div>
+<div style="display:flex;gap:3px;margin-bottom:5px;flex-wrap:wrap">${CATS.slice(1).map(c=>`<button onclick="set({jCat:'${c.id}'})" style="border:none;border-radius:99px;padding:2px 7px;font-size:10px;cursor:pointer;background:${S.jCat===c.id?R.rose:R.roseL};color:${S.jCat===c.id?"#fff":R.tL};font-family:inherit">${c.l}</button>`).join("")}</div>
+<textarea id="jt" placeholder="Ecris ici... Ce que tu ressens, ce que bebe t a fait vivre, un moment a garder pour toujours..." style="width:100%;min-height:80px;padding:9px;border-radius:9px;font-size:12px;border:1.5px solid ${R.roseL};background:${R.cream};font-family:inherit;resize:vertical;color:${R.text};outline:none;line-height:1.6;margin:0"></textarea>
+<button class="btn-rose" onclick="saveJournal()" style="margin-top:5px;font-size:11px;padding:8px">Enregistrer ce moment 💛</button>
+</div>`:""}
+${S.jEntries.length>0?`<div style="display:flex;gap:3px;margin-bottom:6px;overflow-x:auto">${CATS.map(c=>`<button onclick="set({jFilter:'${c.id}'})" style="flex:none;border:none;border-radius:99px;padding:2px 7px;font-size:10px;cursor:pointer;background:${S.jFilter===c.id?R.rose:R.roseL};color:${S.jFilter===c.id?"#fff":R.tL};font-family:inherit">${c.l}</button>`).join("")}</div>`:""}
+<div style="display:flex;flex-direction:column;gap:5px">
+${shown.map(e=>`<div class="card"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><div style="display:flex;gap:5px;align-items:center"><span style="font-size:15px">${e.mood}</span><div><p style="margin:0;font-size:10px;color:${R.tL}">${e.date}</p><span style="font-size:9px;font-weight:700;padding:1px 6px;border-radius:99px;background:${R.roseL};color:${R.tL}">${CATS.find(c=>c.id===e.cat)?.l||e.cat}</span></div></div><button onclick="delJournal(${e.id})" aria-label="Supprimer" style="background:none;border:none;cursor:pointer;color:${R.tL};font-size:13px">×</button></div><p style="margin:0;color:${R.text};font-size:11px;line-height:1.5;white-space:pre-wrap">${esc(e.text)}</p></div>`).join("")}
+</div>
+${discBottom()}</div>`;}
+
+// ─── VALISE ───────────────────────────────────────────────────────────────────
+function valiseS(){const t=S.valTab||"mom";const lists={mom:VALISE_MOM,bebe:VALISE_BEBE,docs:VALISE_DOCS};const cur=lists[t];
+return `<div class="page fi">
+<h3 style="font-family:'Playfair Display',serif;color:${R.roseD};font-size:16px;margin:0 0 4px">🧳 Valise maternite</h3>
+<p style="color:${R.tL};font-size:11px;margin:0 0 8px">A preparer a partir de 36 SA. Mets ta valise pres de la porte !</p>
+<div class="tabs">${[["mom","Maman"],["bebe","Bebe"],["docs","Papiers"]].map(([id,l])=>`<button class="tab ${t===id?"tab-on":"tab-off"}" onclick="set({valTab:'${id}'})">${l}</button>`).join("")}</div>
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+<p style="margin:0;font-weight:800;color:${R.text};font-size:12px">${t==="mom"?"👩 Pour la maman":t==="bebe"?"👶 Pour bebe":"📋 Papiers importants"}</p>
+<span style="font-size:10px;color:${R.tL}">${Object.keys(S.vChecks).filter(k=>k.startsWith(t)).length}/${cur.length} coches</span>
+</div>
+${cur.map((item,i)=>{const id=t+i;const checked=S.vChecks[id];return `<div style="display:flex;align-items:center;gap:9px;padding:6px 0;border-bottom:1px solid ${R.roseL};cursor:pointer" onclick="togV('${id}')"><div style="width:18px;height:18px;border-radius:5px;border:2px solid ${checked?R.roseD:R.roseL};background:${checked?R.roseD:"transparent"};display:flex;align-items:center;justify-content:center;flex-shrink:0"><span style="color:#fff;font-size:10px;font-weight:700">${checked?"✓":""}</span></div><p style="margin:0;font-size:11px;color:${checked?R.tL:R.text};text-decoration:${checked?"line-through":"none"}">${item}</p></div>`;}).join("")}
+</div>
+${discBottom()}</div>`;}
+
+// ─── FAVORIS ─────────────────────────────────────────────────────────────────
+function favsS(){const ALL=[...CHECKLIST.map((s,i)=>({id:"b"+i,label:s.t,icon:s.i,type:"Conseil"})),...SUPPS.map((s,i)=>({id:"fsp"+i,label:s.n,icon:s.i,type:"Supplement"})),{id:"baby",label:"Bebe cette semaine",icon:"🍼",type:"Grossesse"}];const shown=[...new Set(S.favs)].map(id=>ALL.find(x=>x.id===id)).filter(Boolean);
+if(!shown.length)return `<div style="padding:28px 14px;text-align:center"><div style="font-size:36px">⭐</div><h3 style="font-family:'Playfair Display',serif;color:${R.roseD};font-size:16px;margin:7px 0 5px">Mes favoris</h3><p style="color:${R.tL};font-size:11px;line-height:1.5;max-width:230px;margin:0 auto 14px">Clique sur les etoiles ☆ dans l app pour sauvegarder tes infos importantes ici.</p>${discBottom()}</div>`;
+return `<div class="page fi"><h3 style="font-family:'Playfair Display',serif;color:${R.roseD};font-size:16px;margin:0 0 8px">⭐ Mes favoris</h3>${shown.map(item=>`<div class="card" style="padding:8px 11px;margin-bottom:3px"><div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:6px;align-items:center"><span style="font-size:15px">${item.icon}</span><div><p style="margin:0;font-weight:700;color:${R.text};font-size:11px">${item.label}</p><span style="font-size:9px;padding:1px 6px;border-radius:99px;background:${R.roseL};color:${R.tL}">${item.type}</span></div></div><button onclick="togFav('${item.id}')" aria-label="Retirer des favoris" style="background:none;border:none;cursor:pointer;font-size:14px;color:${R.roseD}">★</button></div></div>`).join("")}${discBottom()}</div>`;}
+
+// ─── SPLASH ──────────────────────────────────────────────────────────────────
+function splash(){return `<div style="text-align:center;padding:44px 18px 24px">
+<div style="font-size:62px;margin-bottom:10px;animation:bounce 2s infinite">🌸</div>
+<h1 style="font-family:'Playfair Display',serif;font-size:30px;font-weight:900;color:${R.roseD};margin:0 0 4px">MomToBe</h1>
+<p style="font-size:13px;color:${R.tL};margin:0 0 20px;font-style:italic">Ton compagnon de grossesse</p>
+<div style="display:flex;flex-direction:column;gap:9px;max-width:260px;margin:0 auto 20px">
+<button class="btn-rose" onclick="set({scr:'onboard'})">🤰 Je suis enceinte</button>
+<button class="btn-ghost" onclick="set({scr:'trying',tab:'home'})">🌱 Je desire une grossesse</button>
+</div>
+<p style="font-size:10px;color:#C9A0A0;margin-bottom:14px">Ref : HAS · CNGOF · ANSM · lecrat.fr · PNNS · ANSES</p>
+${discBottom()}
+</div>`;}
+
+// ─── ONBOARD ─────────────────────────────────────────────────────────────────
+function onboard(){const today=new Date().toISOString().split("T")[0];const w=S.lmpTmp?gW(S.lmpTmp):null;return `<div style="padding:24px 14px;text-align:center">
+<div style="font-size:44px;margin-bottom:8px">📅</div>
+<h2 style="font-family:'Playfair Display',serif;font-size:19px;color:${R.roseD};margin:0 0 5px">Parlons de ta grossesse</h2>
+<p style="color:${R.tL};font-size:12px;margin:0 0 16px;line-height:1.5">Entre la date de tes dernieres regles. Tu pourras affiner avec ta DPA d echographie plus tard.</p>
+<div class="card" style="text-align:left;margin-bottom:8px">
+<label style="font-weight:700;color:${R.text};font-size:12px;display:block;margin-bottom:5px">Date des dernieres regles (DDR) *</label>
+<input type="date" max="${today}" value="${S.lmpTmp}" onchange="setLmp(this.value)">
+${S.lmpErr?`<p style="color:${R.rose};font-size:11px;margin:2px 0 0">${S.lmpErr}</p>`:""}
+${w!==null&&w>=0&&w<=42?`<div style="margin-top:4px;padding:6px 8px;border-radius:8px;background:${R.roseL}"><p style="margin:0;color:${R.roseD};font-weight:700;font-size:11px">Tu es a la semaine ${w} !</p><p style="margin:1px 0 0;color:${R.tL};font-size:10px">Terme estime : ${fmtL(gDue(S.lmpTmp,null))}</p></div>`:""}
+</div>
+<div class="card" style="text-align:left;margin-bottom:12px">
+<label style="font-weight:700;color:${R.text};font-size:12px;display:block;margin-bottom:5px">DPA confirmee par echo (facultatif)</label>
+<input type="date" value="${S.dpaTmp||""}" onchange="setDpa(this.value)">
+<p style="margin:0;color:${R.tL};font-size:10px">Si tu as deja fait ton echo de datation, entre ta date de terme ici pour plus de precision.</p>
+</div>
+<button class="btn-rose" onclick="doStart()">Commencer mon suivi 🌸</button>
+<div style="margin-top:16px">${discBottom()}</div>
+</div>`;}
+
+// ─── TRYING HOME ─────────────────────────────────────────────────────────────
+function tryingHome(){const sec=S.trySection;const SECTIONS=[
+{id:"bref",icon:"✨",title:"En bref",color:R.roseD,bg:"rgba(242,164,164,0.12)",border:R.rose,content:()=>CHECKLIST.map((item,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;background:${item.c}44;border:1px solid ${item.c};border-radius:10px;padding:8px 11px;margin-bottom:4px"><div style="display:flex;gap:7px;align-items:center"><span>${item.i}</span><p style="margin:0;font-weight:700;color:${R.text};font-size:11px">${item.t}</p></div>${star("tb"+i)}</div>`).join("")},
+{id:"sup",icon:"💊",title:"Supplementation",color:R.sageD,bg:"rgba(168,197,160,0.12)",border:R.sage,content:()=>SUPPS.slice(0,2).map((s,i)=>{const id="trs"+i;const io=S.open[id];return `<div style="border-left:4px solid ${s.c};background:#FFFAF6;border-radius:0 10px 10px 0;padding:10px 12px;cursor:pointer;margin-bottom:5px" onclick="tog('${id}')"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div style="display:flex;gap:7px;flex:1"><span style="font-size:18px">${s.i}</span><div><p style="margin:0 0 1px;font-weight:800;color:${R.text};font-size:12px">${s.n}</p><p style="margin:0 0 1px;color:${R.roseD};font-size:10px;font-weight:700">${s.dose}</p><p style="margin:0;color:${R.tL};font-size:10px">${s.when}</p></div></div><span style="color:${R.tL};font-size:12px">${io?"−":"+"}</span></div>${io?`<div style="margin-top:7px;border-top:1px solid ${R.roseL};padding-top:7px"><p style="margin:0 0 3px;color:${R.text};font-size:11px;line-height:1.5">${s.d}</p><p style="margin:0;font-size:10px;color:${R.tL}">Sources : ${s.src}</p></div>`:""}</div>`;}).join("")},
+{id:"hygiene",icon:"🌿",title:"Hygiene de vie",color:R.sageD,bg:"rgba(107,158,98,0.1)",border:R.sage,content:()=>[{i:"🚫",t:"Zero alcool",d:"Aucune dose n est sure."},{i:"🚬",t:"Arret du tabac",d:"Diminue la fertilite. Sevrage rembourse 100%."},{i:"🥗",t:"Alimentation equilibree",d:"5 fruits et legumes/j, feculents complets, proteines variees."},{i:"🏃",t:"30 min activite/jour",d:"Marche, natation, yoga. Accessible et benefique."},{i:"😴",t:"Sommeil et stress",d:"Sophrologie, yoga, meditation. Prendre soin de soi, c est prendre soin de bebe."}].map((item,i)=>{const id="hy"+i;const io=S.open[id];return `<div style="background:#FFFAF6;border-radius:10px;padding:9px 11px;cursor:pointer;border:1px solid ${R.roseL};margin-bottom:4px" onclick="tog('${id}')"><div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:7px;align-items:center"><span>${item.i}</span><p style="margin:0;font-weight:700;color:${R.text};font-size:11px">${item.t}</p></div><span style="color:${R.tL};font-size:12px">${io?"−":"+"}</span></div>${io?`<p style="margin:5px 0 0;color:${R.tL};font-size:11px;line-height:1.5;border-top:1px solid ${R.roseL};padding-top:5px">${item.d}</p>`:""}</div>`;}).join("")},
+{id:"medical",icon:"🩺",title:"Medical",color:R.lilacD,bg:"rgba(201,184,232,0.15)",border:R.lilac,content:()=>[{i:"🩸",t:"Groupe sanguin + serologies",d:"Rubeole, toxoplasmose, syphilis, VIH, hepatite B. Si non immunisee contre la rubeole : vaccin AVANT de concevoir."},{i:"💉",t:"Vaccins a jour",d:"DTP et coqueluche si plus de 10 ans."},{i:"🔬",t:"Thyroide et glycemie",d:"Une hypothyroidie non traitee peut affecter la fertilite."},{i:"🦷",t:"Bilan dentaire",d:"Rembourse 100% a partir du 4eme mois."},{i:"💊",t:"Medicaments teratogenes",d:"Parler de TOUS tes traitements. Isotretinoine : arret 1 mois avant."},{i:"🏥",t:"Consultation preconceptionnelle",d:"Bilan complet rembourse 100%. Recommande par la HAS."}].map((item,i)=>{const id="mc"+i;const io=S.open[id];return `<div style="background:#FFFAF6;border-radius:10px;padding:9px 11px;cursor:pointer;border:1px solid ${R.roseL};margin-bottom:4px" onclick="tog('${id}')"><div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:7px;align-items:center"><span>${item.i}</span><p style="margin:0;font-weight:700;color:${R.text};font-size:11px">${item.t}</p></div><span style="color:${R.tL};font-size:12px">${io?"−":"+"}</span></div>${io?`<p style="margin:5px 0 0;color:${R.tL};font-size:11px;line-height:1.5;border-top:1px solid ${R.roseL};padding-top:5px">${item.d}</p>`:""}</div>`;}).join("")},
+{id:"cycle",icon:"📅",title:"Mon cycle",color:R.lilacD,bg:"rgba(201,184,232,0.15)",border:R.lilac,content:()=>`<div class="card" style="background:rgba(201,184,232,0.2);border:1px solid ${R.lilac};margin-bottom:8px"><p style="margin:0 0 4px;font-weight:800;color:${R.lilacD};font-size:12px">La fenetre fertile</p><p style="margin:0 0 3px;color:${R.text};font-size:11px;line-height:1.6">L ovulation a lieu environ <strong>14 jours avant tes prochaines regles</strong>. Tu peux concevoir les 5 jours avant l ovulation et le jour J.</p><p style="margin:0;color:${R.tL};font-size:10px">Cycle 28j → ovulation J14. Cycle 35j → ovulation J21.</p></div>${[{i:"🔬",t:"Tests LH",d:"Tests urinaires detectent le pic hormonal 24-36h avant l ovulation. En pharmacie."},{i:"🌡️",t:"Temperature basale",d:"Monte legerement apres l ovulation. Prendre chaque matin avant de se lever."},{i:"💧",t:"Glaire cervicale",d:"Transparente et filante comme blanc d oeuf = fertilite maximale."},{i:"📱",t:"Applications",d:"Clue, Flo, Natural Cycles. Plus precises apres 3 a 6 mois d utilisation."},{i:"🏥",t:"Test de fertilite",d:"Apres 12 mois sans grossesse (ou 6 mois apres 35 ans), consulter un gynécologue. Des bilans simples peuvent rassurer et orienter rapidement."}].map((tip,i)=>{const id="cy"+i;const io=S.open[id];return `<div style="background:#FFFAF6;border-radius:10px;padding:9px 11px;cursor:pointer;border:1px solid ${R.roseL};margin-bottom:4px" onclick="tog('${id}')"><div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:7px;align-items:center"><span>${tip.i}</span><p style="margin:0;font-weight:700;color:${R.text};font-size:11px">${tip.t}</p></div><span style="color:${R.tL};font-size:12px">${io?"−":"+"}</span></div>${io?`<p style="margin:5px 0 0;color:${R.tL};font-size:11px;line-height:1.5;border-top:1px solid ${R.roseL};padding-top:5px">${tip.d}</p>`:""}</div>`;}).join("")}`}];
+
+if(sec){const s=SECTIONS.find(x=>x.id===sec);if(!s)return "";const content=s.content();return `<div class="page fi"><div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><button onclick="set({trySection:null})" class="btn-sm">← Retour</button><h3 style="font-family:'Playfair Display',serif;color:${R.roseD};font-size:16px;margin:0">${s.icon} ${s.title}</h3></div>${content}${discBottom()}</div>`;}
+return `<div class="page fi"><div style="text-align:center;padding:16px 0 12px"><div style="font-size:40px">🌱</div><h3 style="font-family:'Playfair Display',serif;color:${R.roseD};font-size:18px;margin:4px 0 3px">Desir de grossesse</h3><p style="color:${R.tL};font-size:11px;line-height:1.5;max-width:260px;margin:0 auto">Tout ce que tu dois savoir pour mettre toutes les chances de ton cote.</p></div>
+<div style="display:flex;flex-direction:column;gap:8px">${SECTIONS.map(s=>`<div class="bigcard" style="background:${s.bg};border-color:${s.border}" onclick="set({trySection:'${s.id}'})"><div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:10px;align-items:center"><div style="width:38px;height:38px;border-radius:50%;background:${s.border};display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">${s.icon}</div><p style="margin:0;font-weight:800;color:${s.color};font-size:14px">${s.title}</p></div><span style="color:${s.color};font-size:18px;font-weight:700">›</span></div></div>`).join("")}</div>
+${discBottom()}</div>`;}
+
+// ─── BOTTOM NAV ──────────────────────────────────────────────────────────────
+function bnav(){const scr=S.scr;const TABS=scr==="app"?[{id:"home",l:"Accueil",i:"🏠"},{id:"calendar",l:"Agenda",i:"📅"},{id:"advice",l:"Conseils",i:"💡"},{id:"kicks",l:"Mouvements",i:"👶"},{id:"journal",l:"Journal",i:"📔"},{id:"favs",l:"Favoris",i:"⭐"}]:[{id:"home",l:"Accueil",i:"🌱"},{id:"advice",l:"Conseils",i:"💡"},{id:"favs",l:"Favoris",i:"⭐"}];
+return `<div class="bnav">${TABS.map(t=>`<button class="nbtn ${S.tab===t.id?"nb-on":"nb-off"}" onclick="set({tab:'${t.id}'})" aria-label="${t.l}"><span style="font-size:${S.tab===t.id?16:14}px">${t.i}</span><span style="font-size:7px;font-weight:${S.tab===t.id?800:500}">${t.l}</span>${S.tab===t.id?`<div style="width:3px;height:3px;border-radius:50%;background:${R.rose}"></div>`:""}</button>`).join("")}</div>`;}
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+function draw(){const app=document.getElementById("app");if(!app)return;
+const isApp=S.scr==="app"||S.scr==="trying";
+const showFavBtn=isApp&&S.tab!=="favs";
+const topbar=`<div class="topbar">
+<div style="display:flex;align-items:center;gap:4px"><span style="font-size:14px">🌸</span><span style="font-family:'Playfair Display',serif;font-weight:900;font-size:14px;color:${R.roseD}">MomToBe</span></div>
+<div style="display:flex;gap:5px;align-items:center">
+<button onclick="set({urgModal:true})" style="background:#C53030;color:#fff;border:none;border-radius:99px;padding:3px 8px;font-size:9px;cursor:pointer;font-family:inherit;font-weight:700" aria-label="Urgences">🚨 Urgence</button>
+${showFavBtn?`<button onclick="set({tab:'favs'})" style="background:${R.roseL};border:none;border-radius:99px;padding:3px 8px;font-size:10px;cursor:pointer;font-family:inherit;color:${R.roseD};font-weight:700">⭐${S.favs.length>0?` ${S.favs.length}`:""}</button>`:""}
+<button onclick="set({scr:'splash',lmp:null,dpa:null,tab:'home',modal:null,trySection:null})" style="background:none;border:none;cursor:pointer;color:${R.tL};font-size:10px;font-family:inherit" aria-label="Modifier les parametres">⚙️</button>
+</div>
+</div>`;
+
+let content="";
+if(S.scr==="splash")content=splash();
+else if(S.scr==="onboard")content=onboard();
+else if(S.scr==="trying"){if(S.tab==="home")content=tryingHome();else if(S.tab==="advice")content=adviceScreen();else content=favsS();}
+else if(S.scr==="app"&&S.lmp){
+  if(S.tab==="home")content=dashboard();
+  else if(S.tab==="calendar")content=calendar();
+  else if(S.tab==="advice")content=adviceScreen();
+  else if(S.tab==="kicks")content=kickTracker();
+  else if(S.tab==="weight")content=weightS();
+  else if(S.tab==="journal")content=journalS();
+  else if(S.tab==="valise")content=valiseS();
+  else content=favsS();
+}
+
+app.innerHTML=`
+${S.scr!=="splash"?topbar:""}
+${S.modal==="baby"?babyModal():""}
+${S.shareModal?shareModalHTML():""}
+${S.urgModal?urgModal():""}
+<div>${content}</div>
+${isApp?bnav():""}`;
+}
+
+draw();
+</script>
+</body>
+</html>
